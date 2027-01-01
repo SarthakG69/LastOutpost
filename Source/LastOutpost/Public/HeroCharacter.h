@@ -18,6 +18,13 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<class UCameraComponent> Camera;
 
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<class UInputMappingContext> MappingContext;
+
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<class UInputAction> MoveAction;
+
+	void Move(const struct FInputActionValue& Value);
 
 public:
 	// Sets default values for this character's properties
