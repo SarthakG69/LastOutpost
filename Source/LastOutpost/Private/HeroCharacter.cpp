@@ -24,6 +24,8 @@ AHeroCharacter::AHeroCharacter()
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(SpringArm);
+
+	bUseControllerRotationPitch = false;
 }
 
 // Called when the game starts or when spawned
@@ -33,6 +35,7 @@ void AHeroCharacter::BeginPlay()
 	
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
+		PC->bShowMouseCursor = true;
 		if (auto* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
 		{
 			Subsystem->AddMappingContext(MappingContext, 0);
@@ -44,6 +47,8 @@ void AHeroCharacter::BeginPlay()
 void AHeroCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	AimAtCursor();
 
 }
 
@@ -63,4 +68,17 @@ void AHeroCharacter::Move(const FInputActionValue& Value)
 	const FVector2D Input = Value.Get<FVector2D>();
 	AddMovementInput(FVector::ForwardVector, Input.Y);
 	AddMovementInput(FVector::RightVector, Input.X);
+}
+
+void AHeroCharacter::AimAtCursor()
+{
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!PC) return;
+	
+	FHitResult Hit;
+	if (PC->GetHitResultUnderCursor(ECC_Visibility, false, Hit))
+	{
+		FVector CursorDirection = Hit.ImpactPoint - GetActorLocation();
+		SetActorRotation(FRotator(0.f, CursorDirection.Rotation().Yaw, 0.f));
+	}
 }

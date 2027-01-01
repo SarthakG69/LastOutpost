@@ -26,6 +26,8 @@ private:
 
 	void Move(const struct FInputActionValue& Value);
 
+	void AimAtCursor();
+
 public:
 	// Sets default values for this character's properties
 	AHeroCharacter();
